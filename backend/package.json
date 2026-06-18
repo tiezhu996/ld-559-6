@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate deploy",
-    "seed": "test -f database/seed.ts && tsx database/seed.ts || tsx ../database/seed.ts"
+    "seed": "test -f database/seed.ts && tsx database/seed.ts || tsx ../database/seed.ts",
+    "test:vaccine-reminder": "test -f database/vaccine-reminder-test.ts && tsx database/vaccine-reminder-test.ts || tsx ../database/vaccine-reminder-test.ts"
   },
   "dependencies": {
     "@nestjs/common": "^11.1.27",

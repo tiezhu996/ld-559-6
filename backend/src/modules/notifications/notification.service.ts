@@ -21,22 +21,34 @@ export class NotificationService {
 
   async scanAndCreateReminders() {
     const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const vaccineWindowEnd = addDays(startOfDay, 7);
     const vaccineDue = await this.prisma.vaccineRecord.findMany({
       where: {
-        nextDueDate: { lte: addDays(now, 7) },
+        nextDueDate: { gte: startOfDay, lte: vaccineWindowEnd },
         status: { not: VaccineStatus.COMPLETED },
       },
       include: { pet: true },
     });
     for (const item of vaccineDue) {
-      await this.prisma.notification.create({
-        data: {
+      const existing = await this.prisma.notification.findFirst({
+        where: {
           userId: item.pet.ownerId,
-          title: '疫苗即将到期',
-          content: `${item.pet.name} 的 ${item.vaccineName} 需要续种`,
           type: 'VACCINE',
+          content: { contains: item.vaccineName },
+          createdAt: { gte: startOfDay },
         },
-      }).catch(() => undefined);
+      });
+      if (!existing) {
+        await this.prisma.notification.create({
+          data: {
+            userId: item.pet.ownerId,
+            title: '疫苗即将到期',
+            content: `${item.pet.name} 的 ${item.vaccineName} 需要续种，到期日 ${item.nextDueDate.toISOString().split('T')[0]}`,
+            type: 'VACCINE',
+          },
+        }).catch(() => undefined);
+      }
     }
 
     const policies = await this.prisma.insurancePolicy.findMany({

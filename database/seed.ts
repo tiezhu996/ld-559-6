@@ -60,6 +60,47 @@ async function main() {
       status: VaccineStatus.PENDING,
     },
   });
+  await prisma.vaccineRecord.create({
+    data: {
+      petId: pet.id,
+      vaccineName: '八联疫苗',
+      batchNo: 'DHPP-TEST-001',
+      nextDueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 3),
+      vetId: vet.id,
+      status: VaccineStatus.PENDING,
+    },
+  });
+  await prisma.vaccineRecord.create({
+    data: {
+      petId: pet.id,
+      vaccineName: '钩端螺旋体疫苗',
+      batchNo: 'LEPTO-TEST-002',
+      nextDueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 90),
+      vetId: vet.id,
+      status: VaccineStatus.PENDING,
+    },
+  });
+  await prisma.vaccineRecord.create({
+    data: {
+      petId: pet.id,
+      vaccineName: '往年过期狂犬疫苗',
+      batchNo: 'RV-OLD-003',
+      nextDueDate: new Date('2023-06-01'),
+      vetId: vet.id,
+      status: VaccineStatus.OVERDUE,
+    },
+  });
+  await prisma.vaccineRecord.create({
+    data: {
+      petId: pet.id,
+      vaccineName: '已完成的六联疫苗',
+      batchNo: 'DHPP-COMP-004',
+      nextDueDate: new Date(Date.now() + 1000 * 60 * 60 * 24 * 2),
+      vetId: vet.id,
+      status: VaccineStatus.COMPLETED,
+      administeredDate: new Date(Date.now() - 1000 * 60 * 60 * 24 * 30),
+    },
+  });
   await prisma.insurancePolicy.create({
     data: {
       petId: pet.id,
