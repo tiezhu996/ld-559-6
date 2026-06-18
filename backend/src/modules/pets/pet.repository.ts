@@ -9,7 +9,11 @@ export class PetRepository {
 
   findMany(user: { sub: string; role: UserRole }, species?: string, q?: string) {
     const where: Prisma.PetWhereInput = {
-      ...(user.role === UserRole.PET_OWNER ? { ownerId: user.sub } : { ownerId: user.sub }),
+      ...(user.role === UserRole.PET_OWNER
+        ? { ownerId: user.sub }
+        : user.role === UserRole.VET
+          ? { medicalRecords: { some: { vetId: user.sub } } }
+          : {}),
       ...(species ? { species: species as Prisma.EnumPetSpeciesFilter['equals'] } : {}),
       ...(q ? { OR: [{ name: { contains: q, mode: 'insensitive' } }, { breed: { contains: q, mode: 'insensitive' } }] } : {}),
     };

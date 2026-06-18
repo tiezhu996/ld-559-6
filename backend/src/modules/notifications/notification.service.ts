@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { VaccineStatus } from '../../constants/enums';
 import { addDays } from '../../utils/date';
 import { PrismaService } from '../../prisma/prisma.service';
 
@@ -21,7 +22,10 @@ export class NotificationService {
   async scanAndCreateReminders() {
     const now = new Date();
     const vaccineDue = await this.prisma.vaccineRecord.findMany({
-      where: { nextDueDate: { gte: addDays(now, 7), lte: addDays(now, 30) } },
+      where: {
+        nextDueDate: { lte: addDays(now, 7) },
+        status: { not: VaccineStatus.COMPLETED },
+      },
       include: { pet: true },
     });
     for (const item of vaccineDue) {

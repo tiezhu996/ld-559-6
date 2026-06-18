@@ -10,7 +10,7 @@ export default function VaccineManagement() {
   const client = useQueryClient();
   const { data = [] } = useQuery({ queryKey: ['vaccines'], queryFn: () => vaccineApi.list() });
   const complete = useMutation({ mutationFn: vaccineApi.complete, onSettled: () => client.invalidateQueries({ queryKey: ['vaccines'] }) });
-  const pending = data.filter((item) => item.status === VaccineStatus.COMPLETED);
+  const pending = data.filter((item) => item.status === VaccineStatus.PENDING || item.status === VaccineStatus.OVERDUE);
   return (
     <Space direction="vertical" size={20} className="page-block">
       <Typography.Title level={2}>疫苗管理</Typography.Title>

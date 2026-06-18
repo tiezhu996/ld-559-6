@@ -18,7 +18,7 @@ export class InsuranceService {
   }
 
   claim(id: string) {
-    return this.repo.update(id, { status: InsuranceStatus.ACTIVE });
+    return this.repo.update(id, { status: InsuranceStatus.CLAIMING });
   }
 
   update(id: string, dto: UpdateInsuranceDto) {

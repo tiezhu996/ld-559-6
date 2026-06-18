@@ -22,7 +22,7 @@ export class VaccineService {
   }
 
   complete(id: string) {
-    return this.repo.update(id, { status: VaccineStatus.PENDING, administeredDate: new Date() });
+    return this.repo.update(id, { status: VaccineStatus.COMPLETED, administeredDate: new Date() });
   }
 
   update(id: string, dto: UpdateVaccineDto) {
