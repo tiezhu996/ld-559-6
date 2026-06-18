@@ -103,10 +103,44 @@ async function runTest() {
   console.log('\n【重复提醒测试】');
   const beforeCount = notifications.length;
   await notificationService.scanAndCreateReminders();
-  const afterCount = await prisma.notification.count({ where: { userId: owner.id, type: 'VACCINE' } });
-  const testDedup = afterCount === beforeCount;
-  console.log(`  ${testDedup ? '✅' : '❌'} 断言: 重复扫描不应重复生成提醒。扫描前 ${beforeCount} 条，扫描后 ${afterCount} 条`);
+  let afterCount = await prisma.notification.count({ where: { userId: owner.id, type: 'VACCINE' } });
+  let testDedup = afterCount === beforeCount;
+  console.log(`  ${testDedup ? '✅' : '❌'} 断言: 同天重复扫描不应重复生成提醒。扫描前 ${beforeCount} 条，扫描后 ${afterCount} 条`);
   testDedup ? passed++ : failed++;
+
+  console.log('\n【跨天去重测试】模拟把已有通知的创建时间改为昨天，再次扫描');
+  await prisma.notification.updateMany({
+    where: { userId: owner.id, type: 'VACCINE' },
+    data: { createdAt: addDays(startOfDay, -1) },
+  });
+  await notificationService.scanAndCreateReminders();
+  afterCount = await prisma.notification.count({ where: { userId: owner.id, type: 'VACCINE' } });
+  const testCrossDay = afterCount === beforeCount;
+  console.log(`  ${testCrossDay ? '✅' : '❌'} 断言: 跨天扫描同一条疫苗记录不应重复生成提醒。修改时间前 ${beforeCount} 条，跨天扫描后 ${afterCount} 条`);
+  testCrossDay ? passed++ : failed++;
+
+  console.log('\n【新增临期疫苗正常提醒测试】新增一条窗口内的疫苗记录，再次扫描');
+  const pet = await prisma.pet.findFirst({ where: { ownerId: owner.id } });
+  const vet = await prisma.user.findFirst({ where: { email: 'vet@petcare.test' } });
+  const newVaccine = await prisma.vaccineRecord.create({
+    data: {
+      petId: pet!.id,
+      vaccineName: '新生入窗疫苗-B型流感',
+      batchNo: 'FLU-B-NEW-007',
+      nextDueDate: addDays(startOfDay, 5),
+      vetId: vet!.id,
+      status: VaccineStatus.PENDING,
+    },
+  });
+  await notificationService.scanAndCreateReminders();
+  afterCount = await prisma.notification.count({ where: { userId: owner.id, type: 'VACCINE' } });
+  const newNotif = await prisma.notification.findFirst({
+    where: { userId: owner.id, type: 'VACCINE', vaccineRecordId: newVaccine.id },
+    orderBy: { createdAt: 'desc' },
+  });
+  const testNewVaccine = afterCount === beforeCount + 1 && newNotif !== null;
+  console.log(`  ${testNewVaccine ? '✅' : '❌'} 断言: 新增临期疫苗应正常生成提醒。期望 ${beforeCount + 1} 条，实际 ${afterCount} 条，新疫苗关联通知${newNotif ? '已找到' : '未找到'}`);
+  testNewVaccine ? passed++ : failed++;
 
   console.log(`\n=== 测试总结: ${passed} 通过, ${failed} 失败 ===`);
   if (failed === 0) {

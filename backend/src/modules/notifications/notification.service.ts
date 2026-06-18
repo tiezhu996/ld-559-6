@@ -35,8 +35,7 @@ export class NotificationService {
         where: {
           userId: item.pet.ownerId,
           type: 'VACCINE',
-          content: { contains: item.vaccineName },
-          createdAt: { gte: startOfDay },
+          vaccineRecordId: item.id,
         },
       });
       if (!existing) {
@@ -46,6 +45,7 @@ export class NotificationService {
             title: '疫苗即将到期',
             content: `${item.pet.name} 的 ${item.vaccineName} 需要续种，到期日 ${item.nextDueDate.toISOString().split('T')[0]}`,
             type: 'VACCINE',
+            vaccineRecordId: item.id,
           },
         }).catch(() => undefined);
       }

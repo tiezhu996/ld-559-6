@@ -118,7 +118,7 @@ model MedicalRecord {
 }
 
 model VaccineRecord {
-  id               String        @id @default(cuid())
+  id               String         @id @default(cuid())
   petId            String
   vaccineName      String
   batchNo          String
@@ -126,10 +126,11 @@ model VaccineRecord {
   nextDueDate      DateTime
   vetId            String
   status           VaccineStatus
-  pet              Pet           @relation(fields: [petId], references: [id])
-  vet              User          @relation("VaccineVet", fields: [vetId], references: [id])
-  createdAt        DateTime      @default(now())
-  updatedAt        DateTime      @updatedAt
+  pet              Pet            @relation(fields: [petId], references: [id])
+  vet              User           @relation("VaccineVet", fields: [vetId], references: [id])
+  notifications    Notification[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
 }
 
 model InsurancePolicy {
@@ -148,14 +149,16 @@ model InsurancePolicy {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
-  userId    String
-  title     String
-  content   String
-  type      String
-  read      Boolean   @default(false)
-  user      User      @relation(fields: [userId], references: [id])
-  createdAt DateTime  @default(now())
+  id              String         @id @default(cuid())
+  userId          String
+  title           String
+  content         String
+  type            String
+  read            Boolean        @default(false)
+  vaccineRecordId String?
+  user            User           @relation(fields: [userId], references: [id])
+  vaccineRecord   VaccineRecord? @relation(fields: [vaccineRecordId], references: [id])
+  createdAt       DateTime       @default(now())
 }
 
 model AuditLog {
